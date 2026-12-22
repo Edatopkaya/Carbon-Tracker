@@ -12,6 +12,8 @@ public class EmissionCalculator
         new(ActivityType.Electricity, EmissionScope.Scope2, "kWh",   0.478,   "Türkiye Energy Ministry 2022, distribution line")
     ];
 
+    public IReadOnlyList<EmissionFactor> Factors => _factors;
+
     public EmissionFactor GetFactor(ActivityType activity) =>
         _factors.First(f => f.Activity == activity);
 
