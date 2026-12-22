@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarbonTracker.ViewModels"
+             x:Class="CarbonTracker.ImportPage"
+             x:DataType="vm:ImportViewModel"
+             Title="Import">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="16" Padding="20">
+
+            <Label Text="Import invoices from a CSV file" FontAttributes="Bold" />
+            <Label Text="Columns: invoice_no, date, activity, quantity" />
+            <Label Text="Example: INV-101,2026-10-05,Electricity,12500" />
+
+            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                <Entry Grid.Column="0" Text="{Binding CsvPath}"
+                       Placeholder="Full path of the CSV file" />
+                <Button Grid.Column="1" Text="Import" Command="{Binding ImportCommand}" />
+            </Grid>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Start" />
+
+            <Label Text="{Binding ImportReport}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

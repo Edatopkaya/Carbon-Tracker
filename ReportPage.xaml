@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarbonTracker.ViewModels"
+             xmlns:models="clr-namespace:CarbonTracker.Models"
+             x:Class="CarbonTracker.ReportPage"
+             x:DataType="vm:ReportViewModel"
+             Title="Report">
+
+    <Grid RowDefinitions="Auto, Auto, *, Auto" RowSpacing="20" Padding="20">
+
+        <!-- 1. Totals by scope -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, *, *" ColumnSpacing="16">
+            <VerticalStackLayout Grid.Column="0">
+                <Label Text="Scope 1 (fuel)" />
+                <Label Text="{Binding Scope1Tonnes, StringFormat='{0:F3} t CO2e'}"
+                       FontSize="24" FontAttributes="Bold" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1">
+                <Label Text="Scope 2 (electricity)" />
+                <Label Text="{Binding Scope2Tonnes, StringFormat='{0:F3} t CO2e'}"
+                       FontSize="24" FontAttributes="Bold" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="2">
+                <Label Text="Total" />
+                <Label Text="{Binding TotalTonnes, StringFormat='{0:F3} t CO2e'}"
+                       FontSize="24" FontAttributes="Bold" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- 2. What went wrong, if anything -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="10" IsVisible="{Binding HasError}">
+            <Label Text="{Binding ErrorMessage}" FontAttributes="Bold" VerticalOptions="Center" />
+            <Button Text="Try again" Command="{Binding LoadCommand}" />
+        </HorizontalStackLayout>
+
+        <!-- 3. Totals by activity -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Totals}">
+            <CollectionView.EmptyView>
+                <Label Text="No records yet. Add one on the Records page." />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ActivityTotal">
+                    <Grid Padding="0,8" ColumnDefinitions="*, *, *, *">
+                        <Label Grid.Column="0" Text="{Binding Activity}" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="{Binding Scope}" />
+                        <Label Grid.Column="2" Text="{Binding Tonnes, StringFormat='{0:F3} t'}" />
+                        <Label Grid.Column="3" Text="{Binding Percent, StringFormat='{0:F1} %'}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- 4. The report file -->
+        <VerticalStackLayout Grid.Row="3" Spacing="6">
+            <Button Text="Create report"
+                    HorizontalOptions="Start"
+                    Command="{Binding CreateReportCommand}" />
+            <Label Text="{Binding ReportMessage}" />
+            <!-- An Entry, so the path can be selected and copied -->
+            <Entry Text="{Binding ReportPath}" IsReadOnly="True"
+                   Placeholder="The report path appears here" />
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>

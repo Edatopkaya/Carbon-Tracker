@@ -6,6 +6,14 @@ Individual project for CET 301, Boğaziçi University, Fall 2026.
 
 ![Carbon Tracker](docs/screenshot.png)
 
+## Pages
+
+| Page | What it is for |
+|---|---|
+| Records | Add, edit and delete invoices |
+| Import | Read invoices from an accounting CSV file |
+| Report | See the totals by scope and activity, and create the report file |
+
 ## What it does
 
 - Records invoices for natural gas, diesel, petrol and electricity
@@ -22,7 +30,7 @@ You need the .NET 10 SDK, the MAUI workload (`dotnet workload install maui`) and
 dotnet run -f net10.0-windows10.0.19041.0
 ```
 
-To try the import, paste the full path of `SampleData/invoices.csv` into the app and press **Import**.
+To try the import, open the **Import** page, paste the full path of `SampleData/invoices.csv` and press **Import**.
 The sample data is invented, and some lines are broken on purpose: 7 are imported and 6 are skipped.
 
 ## CSV format
@@ -54,8 +62,9 @@ Each record stores the factor and the source it was calculated with, so the resu
 |---|---|
 | `Models` | Records, emission factors and the calculation |
 | `Services` | SQLite storage, CSV import, report file |
-| `ViewModels` | What the screen shows and what the user can do |
-| `MainPage.xaml` | The screen |
+| `ViewModels` | What each page shows and what the user can do there |
+| `MainPage`, `ImportPage`, `ReportPage` | The three pages |
+| `AppShell.xaml` | The tabs that connect the pages |
 
 ## Known issues
 

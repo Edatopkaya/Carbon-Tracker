@@ -6,9 +6,20 @@
     xmlns:local="clr-namespace:CarbonTracker"
     Title="CarbonTracker">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <!-- One tab for each page -->
+    <TabBar>
+        <ShellContent
+            Title="Records"
+            ContentTemplate="{DataTemplate local:MainPage}"
+            Route="MainPage" />
+        <ShellContent
+            Title="Import"
+            ContentTemplate="{DataTemplate local:ImportPage}"
+            Route="ImportPage" />
+        <ShellContent
+            Title="Report"
+            ContentTemplate="{DataTemplate local:ReportPage}"
+            Route="ReportPage" />
+    </TabBar>
 
 </Shell>
