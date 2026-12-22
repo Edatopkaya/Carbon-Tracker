@@ -18,7 +18,11 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		builder.Services.AddSingleton<IEmissionRepository, InMemoryEmissionRepository>();
+		string databasePath = Path.Combine(
+			FileSystem.AppDataDirectory, "emissions.db3");
+
+		builder.Services.AddSingleton<IEmissionRepository>(
+			_ => new SqliteEmissionRepository(databasePath));
 		builder.Services.AddSingleton<EmissionCalculator>();
 		builder.Services.AddSingleton<EmissionsViewModel>();
 		builder.Services.AddSingleton<MainPage>();

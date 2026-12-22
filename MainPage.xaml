@@ -43,12 +43,21 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
 
-        <!-- 2. The status line -->
-        <Grid Grid.Row="1" ColumnDefinitions="Auto, *" ColumnSpacing="10">
+        <!-- 2. The status line, or what went wrong -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
                                HeightRequest="18" WidthRequest="18" />
-            <Label Grid.Column="1" Text="{Binding StatusMessage}" />
+            <VerticalStackLayout Grid.Column="1">
+                <Label Text="{Binding StatusMessage}" />
+                <Label Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding HasError}"
+                       FontAttributes="Bold" />
+            </VerticalStackLayout>
+            <Button Grid.Column="2"
+                    Text="Try again"
+                    IsVisible="{Binding HasError}"
+                    Command="{Binding LoadCommand}" />
         </Grid>
 
         <!-- 3. The list -->

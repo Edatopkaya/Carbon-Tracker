@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using CarbonTracker.Models;
 using CarbonTracker.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SQLite;
 
 namespace CarbonTracker.ViewModels;
 
@@ -20,6 +22,8 @@ public partial class EmissionsViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "";
     [ObservableProperty] private string _preview = "";
+    [ObservableProperty] private string _errorMessage = "";
+    [ObservableProperty] private bool _hasError;
 
     // The form. Entries hold text, so the ViewModel holds text too.
     [ObservableProperty]
@@ -50,6 +54,7 @@ public partial class EmissionsViewModel : ObservableObject
     {
         if (IsBusy) return;
         IsBusy = true;
+        ErrorMessage = "";
         try
         {
             var all = await _repository.GetAllAsync();
@@ -59,6 +64,11 @@ public partial class EmissionsViewModel : ObservableObject
                 Records.Add(record);
 
             StatusMessage = $"{all.Count} records, total {all.Sum(r => r.TonnesCo2e):F3} t CO2e";
+        }
+        catch (SQLiteException ex)
+        {
+            ErrorMessage = "Could not open your records. Press Try again.";
+            Debug.WriteLine(ex);    // the detail, for the developer
         }
         finally { IsBusy = false; }
     }
@@ -92,7 +102,18 @@ public partial class EmissionsViewModel : ObservableObject
         };
 
         _calculator.Calculate(record);
-        await _repository.SaveAsync(record);
+        try
+        {
+            await _repository.SaveAsync(record);
+        }
+        catch (SQLiteException ex)
+        {
+            // The form keeps its values, so nothing the user typed is lost.
+            ErrorMessage = "Could not save this record. Press Save again.";
+            Debug.WriteLine(ex);
+            return;
+        }
+
         New();
         await LoadAsync();
     }
@@ -107,7 +128,18 @@ public partial class EmissionsViewModel : ObservableObject
     private async Task DeleteAsync(EmissionRecord? record)
     {
         if (record is null) return;
-        await _repository.DeleteAsync(record.Id);
+
+        try
+        {
+            await _repository.DeleteAsync(record.Id);
+        }
+        catch (SQLiteException ex)
+        {
+            ErrorMessage = "Could not delete this record. Press Delete again.";
+            Debug.WriteLine(ex);
+            return;
+        }
+
         if (_editingId == record.Id) New();
         await LoadAsync();
     }
@@ -123,6 +155,7 @@ public partial class EmissionsViewModel : ObservableObject
         QuantityText = value.Quantity.ToString(CultureInfo.CurrentCulture);
     }
 
+    partial void OnErrorMessageChanged(string value) => HasError = value != "";
     partial void OnSelectedFactorChanged(EmissionFactor? value) => UpdatePreview();
     partial void OnQuantityTextChanged(string value) => UpdatePreview();
 

@@ -1,11 +1,18 @@
+using SQLite;
+
 namespace CarbonTracker.Models;
 
 // One invoice line from the accounting system, with its calculated emission.
+[Table("emissions")]
 public class EmissionRecord
 {
+    [PrimaryKey, AutoIncrement]
     public int Id { get; set; }                        // 0 means "never saved"
     public DateTime InvoiceDate { get; set; }
+
+    [NotNull, MaxLength(30)]
     public string InvoiceNo { get; set; } = "";
+
     public ActivityType Activity { get; set; }
     public double Quantity { get; set; }
 
@@ -17,5 +24,6 @@ public class EmissionRecord
     public string FactorSource { get; set; } = "";
     public double KgCo2e { get; set; }
 
+    [Ignore]
     public double TonnesCo2e => KgCo2e / 1000;
 }
