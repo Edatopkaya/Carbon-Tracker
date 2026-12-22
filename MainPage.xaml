@@ -7,7 +7,7 @@
              x:DataType="vm:EmissionsViewModel"
              Title="Carbon Tracker">
 
-    <Grid RowDefinitions="Auto, Auto, *" RowSpacing="16" Padding="20">
+    <Grid RowDefinitions="Auto, Auto, Auto, *" RowSpacing="16" Padding="20">
 
         <!-- 1. The form -->
         <VerticalStackLayout Grid.Row="0" Spacing="10">
@@ -43,8 +43,19 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
 
-        <!-- 2. The status line, or what went wrong -->
-        <Grid Grid.Row="1" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+        <!-- 2. Import from accounting -->
+        <VerticalStackLayout Grid.Row="1" Spacing="6">
+            <Label Text="Import invoices from a CSV file" />
+            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                <Entry Grid.Column="0" Text="{Binding CsvPath}"
+                       Placeholder="Full path of the CSV file" />
+                <Button Grid.Column="1" Text="Import" Command="{Binding ImportCommand}" />
+            </Grid>
+            <Label Text="{Binding ImportReport}" />
+        </VerticalStackLayout>
+
+        <!-- 3. The status line, or what went wrong -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
                                HeightRequest="18" WidthRequest="18" />
@@ -60,8 +71,8 @@
                     Command="{Binding LoadCommand}" />
         </Grid>
 
-        <!-- 3. The list -->
-        <CollectionView Grid.Row="2"
+        <!-- 4. The list -->
+        <CollectionView Grid.Row="3"
                         ItemsSource="{Binding Records}"
                         SelectedItem="{Binding SelectedRecord}"
                         SelectionMode="Single">

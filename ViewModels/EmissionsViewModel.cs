@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using CarbonTracker.Models;
 using CarbonTracker.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,6 +14,7 @@ public partial class EmissionsViewModel : ObservableObject
 {
     private readonly IEmissionRepository _repository;
     private readonly EmissionCalculator _calculator;
+    private readonly CsvImporter _importer;
     private int _editingId;    // 0 means "a new record"
 
     public ObservableCollection<EmissionRecord> Records { get; } = [];
@@ -24,6 +26,11 @@ public partial class EmissionsViewModel : ObservableObject
     [ObservableProperty] private string _preview = "";
     [ObservableProperty] private string _errorMessage = "";
     [ObservableProperty] private bool _hasError;
+    [ObservableProperty] private string _importReport = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
+    private string _csvPath = "";
 
     // The form. Entries hold text, so the ViewModel holds text too.
     [ObservableProperty]
@@ -42,10 +49,12 @@ public partial class EmissionsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _quantityText = "";
 
-    public EmissionsViewModel(IEmissionRepository repository, EmissionCalculator calculator)
+    public EmissionsViewModel(
+        IEmissionRepository repository, EmissionCalculator calculator, CsvImporter importer)
     {
         _repository = repository;
         _calculator = calculator;
+        _importer = importer;
         New();
     }
 
@@ -142,6 +151,55 @@ public partial class EmissionsViewModel : ObservableObject
 
         if (_editingId == record.Id) New();
         await LoadAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanImport))]
+    private async Task ImportAsync()
+    {
+        ErrorMessage = "";
+        ImportReport = "";
+        try
+        {
+            // Windows "Copy as path" puts quotes around the path.
+            string[] lines = await File.ReadAllLinesAsync(CsvPath.Trim().Trim('"'));
+
+            var existing = await _repository.GetAllAsync();
+            ImportResult result = _importer.Parse(lines, existing);
+
+            foreach (var record in result.Records)
+                await _repository.SaveAsync(record);
+
+            ImportReport = Describe(result);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ImportReport = "Could not read that file. Check the path, and close the file in Excel.";
+            Debug.WriteLine(ex);
+            return;
+        }
+        catch (SQLiteException ex)
+        {
+            ErrorMessage = "Could not save every record. Press Import again.";
+            Debug.WriteLine(ex);
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private bool CanImport() => !string.IsNullOrWhiteSpace(CsvPath);
+
+    private static string Describe(ImportResult result)
+    {
+        var sb = new StringBuilder();
+        sb.Append($"{result.Records.Count} imported, {result.Problems.Count} skipped");
+
+        foreach (string problem in result.Problems.Take(6))
+            sb.Append($"\n  {problem}");
+        if (result.Problems.Count > 6)
+            sb.Append($"\n  and {result.Problems.Count - 6} more");
+
+        return sb.ToString();
     }
 
     // Tapping a row fills the form.

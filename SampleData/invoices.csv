@@ -1,0 +1,15 @@
+invoice_no,date,activity,quantity
+INV-101,2026-10-05,Electricity,12500
+INV-102,2026-10-07,NaturalGas,830.5
+INV-103,2026-10-12,Diesel,420
+INV-104,2026-10-20,Petrol,185.75
+INV-105,2026-11-05,Electricity,11840
+INV-106,2026-11-09,NaturalGas,1210
+INV-107,12.11.2026,Diesel,390
+INV-108,2026-11-18,Coal,75
+INV-109,2026-11-21,Petrol,ninety
+,2026-11-25,Diesel,150
+INV-111,2026-11-30,Diesel,1000,5
+INV-103,2026-10-12,Diesel,420
+
+INV-112,2026-12-05,Electricity,13020
