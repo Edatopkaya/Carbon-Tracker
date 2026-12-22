@@ -7,116 +7,125 @@
              x:DataType="vm:EmissionsViewModel"
              Title="Carbon Tracker">
 
-    <Grid RowDefinitions="Auto, Auto, Auto, Auto, *" RowSpacing="16" Padding="20">
+    <!-- Left: what the user enters. Right: the results. -->
+    <Grid ColumnDefinitions="*, *" ColumnSpacing="24" Padding="20">
 
-        <!-- 1. The form -->
-        <VerticalStackLayout Grid.Row="0" Spacing="10">
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="16">
-                <VerticalStackLayout Grid.Column="0">
-                    <Label Text="Invoice no *" />
-                    <Entry Text="{Binding InvoiceNo}" Placeholder="INV-001" MaxLength="30" />
-                </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="1">
-                    <Label Text="Invoice date *" />
-                    <Entry Text="{Binding DateText}" Placeholder="2026-12-31" MaxLength="10" />
-                </VerticalStackLayout>
-            </Grid>
+        <ScrollView Grid.Column="0">
+            <VerticalStackLayout Spacing="20" Padding="0,0,16,0">
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="16">
-                <VerticalStackLayout Grid.Column="0">
-                    <Label Text="Activity *" />
-                    <Picker ItemsSource="{Binding Factors}"
-                            SelectedItem="{Binding SelectedFactor}"
-                            ItemDisplayBinding="{Binding Activity, x:DataType=models:EmissionFactor}" />
-                </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="1">
-                    <Label Text="Quantity *" />
-                    <Entry Text="{Binding QuantityText}" Placeholder="1000" Keyboard="Numeric" />
-                </VerticalStackLayout>
-            </Grid>
-
-            <Label Text="{Binding Preview}" FontAttributes="Bold" />
-
-            <HorizontalStackLayout Spacing="10">
-                <Button Text="New" Command="{Binding NewCommand}" />
-                <Button Text="Save" Command="{Binding SaveCommand}" />
-            </HorizontalStackLayout>
-        </VerticalStackLayout>
-
-        <!-- 2. Import from accounting -->
-        <VerticalStackLayout Grid.Row="1" Spacing="6">
-            <Label Text="Import invoices from a CSV file" />
-            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
-                <Entry Grid.Column="0" Text="{Binding CsvPath}"
-                       Placeholder="Full path of the CSV file" />
-                <Button Grid.Column="1" Text="Import" Command="{Binding ImportCommand}" />
-            </Grid>
-            <Label Text="{Binding ImportReport}" />
-        </VerticalStackLayout>
-
-        <!-- 3. The status line, or what went wrong -->
-        <Grid Grid.Row="2" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
-            <ActivityIndicator IsRunning="{Binding IsBusy}"
-                               IsVisible="{Binding IsBusy}"
-                               HeightRequest="18" WidthRequest="18" />
-            <VerticalStackLayout Grid.Column="1">
-                <Label Text="{Binding StatusMessage}" />
-                <Label Text="{Binding ErrorMessage}"
-                       IsVisible="{Binding HasError}"
-                       FontAttributes="Bold" />
-            </VerticalStackLayout>
-            <Button Grid.Column="2"
-                    Text="Try again"
-                    IsVisible="{Binding HasError}"
-                    Command="{Binding LoadCommand}" />
-        </Grid>
-
-        <!-- 4. The report -->
-        <Grid Grid.Row="3" ColumnDefinitions="Auto, *" ColumnSpacing="10">
-            <Button Grid.Column="0" Text="Create report"
-                    VerticalOptions="Start"
-                    Command="{Binding CreateReportCommand}" />
-            <VerticalStackLayout Grid.Column="1">
-                <Label Text="{Binding ReportMessage}" />
-                <!-- An Entry, so the path can be selected and copied -->
-                <Entry Text="{Binding ReportPath}" IsReadOnly="True"
-                       Placeholder="The report path appears here" />
-            </VerticalStackLayout>
-        </Grid>
-
-        <!-- 5. The list -->
-        <CollectionView Grid.Row="4"
-                        ItemsSource="{Binding Records}"
-                        SelectedItem="{Binding SelectedRecord}"
-                        SelectionMode="Single">
-            <CollectionView.EmptyView>
-                <Label Text="No records yet. Fill in the form and press Save." />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:EmissionRecord">
-                    <Grid Padding="8,10" ColumnSpacing="12" ColumnDefinitions="*, Auto, Auto">
+                <!-- 1. The form -->
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="16">
                         <VerticalStackLayout Grid.Column="0">
-                            <Label Text="{Binding Activity}" FontAttributes="Bold" />
-                            <Label Text="{Binding InvoiceNo}" />
-                            <Label Text="{Binding InvoiceDate, StringFormat='{0:yyyy-MM-dd}'}" />
+                            <Label Text="Invoice no *" />
+                            <Entry Text="{Binding InvoiceNo}" Placeholder="INV-001" MaxLength="30" />
                         </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                            <Label Text="{Binding KgCo2e, StringFormat='{0:F2} kg CO2e'}"
-                                   HorizontalOptions="End" />
-                            <Label Text="{Binding Scope}" HorizontalOptions="End" />
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Invoice date *" />
+                            <Entry Text="{Binding DateText}" Placeholder="2026-12-31" MaxLength="10" />
                         </VerticalStackLayout>
-                        <!-- The row is a record, but Delete lives on the ViewModel -->
-                        <Button Grid.Column="2"
-                                Text="Delete"
-                                VerticalOptions="Center"
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EmissionsViewModel}},
-                                                  Path=DeleteCommand,
-                                                  x:DataType=vm:EmissionsViewModel}"
-                                CommandParameter="{Binding .}" />
                     </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="16">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Activity *" />
+                            <Picker ItemsSource="{Binding Factors}"
+                                    SelectedItem="{Binding SelectedFactor}"
+                                    ItemDisplayBinding="{Binding Activity, x:DataType=models:EmissionFactor}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Quantity *" />
+                            <Entry Text="{Binding QuantityText}" Placeholder="1000" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="{Binding Preview}" FontAttributes="Bold" />
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="New" Command="{Binding NewCommand}" />
+                        <Button Text="Save" Command="{Binding SaveCommand}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- 2. Import from accounting -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Import invoices from a CSV file" />
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                        <Entry Grid.Column="0" Text="{Binding CsvPath}"
+                               Placeholder="Full path of the CSV file" />
+                        <Button Grid.Column="1" Text="Import" Command="{Binding ImportCommand}" />
+                    </Grid>
+                    <Label Text="{Binding ImportReport}" />
+                </VerticalStackLayout>
+
+                <!-- 3. The report -->
+                <VerticalStackLayout Spacing="6">
+                    <Button Text="Create report"
+                            HorizontalOptions="Start"
+                            Command="{Binding CreateReportCommand}" />
+                    <Label Text="{Binding ReportMessage}" />
+                    <!-- An Entry, so the path can be selected and copied -->
+                    <Entry Text="{Binding ReportPath}" IsReadOnly="True"
+                           Placeholder="The report path appears here" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Column="1" RowDefinitions="Auto, *" RowSpacing="12">
+
+            <!-- 4. The status line, or what went wrong -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   HeightRequest="18" WidthRequest="18" />
+                <VerticalStackLayout Grid.Column="1">
+                    <Label Text="{Binding StatusMessage}" />
+                    <Label Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding HasError}"
+                           FontAttributes="Bold" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2"
+                        Text="Try again"
+                        IsVisible="{Binding HasError}"
+                        Command="{Binding LoadCommand}" />
+            </Grid>
+
+            <!-- 5. The list -->
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Records}"
+                            SelectedItem="{Binding SelectedRecord}"
+                            SelectionMode="Single">
+                <CollectionView.EmptyView>
+                    <Label Text="No records yet. Fill in the form and press Save." />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:EmissionRecord">
+                        <Grid Padding="8,10" ColumnSpacing="12" ColumnDefinitions="*, Auto, Auto">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="{Binding Activity}" FontAttributes="Bold" />
+                                <Label Text="{Binding InvoiceNo}" />
+                                <Label Text="{Binding InvoiceDate, StringFormat='{0:yyyy-MM-dd}'}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding KgCo2e, StringFormat='{0:F2} kg CO2e'}"
+                                       HorizontalOptions="End" />
+                                <Label Text="{Binding Scope}" HorizontalOptions="End" />
+                            </VerticalStackLayout>
+                            <!-- The row is a record, but Delete lives on the ViewModel -->
+                            <Button Grid.Column="2"
+                                    Text="Delete"
+                                    VerticalOptions="Center"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EmissionsViewModel}},
+                                                      Path=DeleteCommand,
+                                                      x:DataType=vm:EmissionsViewModel}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
     </Grid>
 
 </ContentPage>
