@@ -7,7 +7,7 @@
              x:DataType="vm:EmissionsViewModel"
              Title="Carbon Tracker">
 
-    <Grid RowDefinitions="Auto, Auto, Auto, *" RowSpacing="16" Padding="20">
+    <Grid RowDefinitions="Auto, Auto, Auto, Auto, *" RowSpacing="16" Padding="20">
 
         <!-- 1. The form -->
         <VerticalStackLayout Grid.Row="0" Spacing="10">
@@ -71,8 +71,21 @@
                     Command="{Binding LoadCommand}" />
         </Grid>
 
-        <!-- 4. The list -->
-        <CollectionView Grid.Row="3"
+        <!-- 4. The report -->
+        <Grid Grid.Row="3" ColumnDefinitions="Auto, *" ColumnSpacing="10">
+            <Button Grid.Column="0" Text="Create report"
+                    VerticalOptions="Start"
+                    Command="{Binding CreateReportCommand}" />
+            <VerticalStackLayout Grid.Column="1">
+                <Label Text="{Binding ReportMessage}" />
+                <!-- An Entry, so the path can be selected and copied -->
+                <Entry Text="{Binding ReportPath}" IsReadOnly="True"
+                       Placeholder="The report path appears here" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- 5. The list -->
+        <CollectionView Grid.Row="4"
                         ItemsSource="{Binding Records}"
                         SelectedItem="{Binding SelectedRecord}"
                         SelectionMode="Single">

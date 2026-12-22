@@ -25,6 +25,8 @@ public static class MauiProgram
 			_ => new SqliteEmissionRepository(databasePath));
 		builder.Services.AddSingleton<EmissionCalculator>();
 		builder.Services.AddSingleton<CsvImporter>();
+		builder.Services.AddSingleton<ReportWriter>(
+			_ => new ReportWriter(FileSystem.AppDataDirectory));
 		builder.Services.AddSingleton<EmissionsViewModel>();
 		builder.Services.AddSingleton<MainPage>();
 

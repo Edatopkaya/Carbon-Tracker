@@ -15,6 +15,7 @@ public partial class EmissionsViewModel : ObservableObject
     private readonly IEmissionRepository _repository;
     private readonly EmissionCalculator _calculator;
     private readonly CsvImporter _importer;
+    private readonly ReportWriter _reportWriter;
     private int _editingId;    // 0 means "a new record"
 
     public ObservableCollection<EmissionRecord> Records { get; } = [];
@@ -27,6 +28,8 @@ public partial class EmissionsViewModel : ObservableObject
     [ObservableProperty] private string _errorMessage = "";
     [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _importReport = "";
+    [ObservableProperty] private string _reportMessage = "";
+    [ObservableProperty] private string _reportPath = "";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
@@ -50,11 +53,13 @@ public partial class EmissionsViewModel : ObservableObject
     private string _quantityText = "";
 
     public EmissionsViewModel(
-        IEmissionRepository repository, EmissionCalculator calculator, CsvImporter importer)
+        IEmissionRepository repository, EmissionCalculator calculator,
+        CsvImporter importer, ReportWriter reportWriter)
     {
         _repository = repository;
         _calculator = calculator;
         _importer = importer;
+        _reportWriter = reportWriter;
         New();
     }
 
@@ -72,7 +77,10 @@ public partial class EmissionsViewModel : ObservableObject
             foreach (var record in all)
                 Records.Add(record);
 
-            StatusMessage = $"{all.Count} records, total {all.Sum(r => r.TonnesCo2e):F3} t CO2e";
+            double scope1 = all.Where(r => r.Scope == EmissionScope.Scope1).Sum(r => r.TonnesCo2e);
+            double scope2 = all.Where(r => r.Scope == EmissionScope.Scope2).Sum(r => r.TonnesCo2e);
+            StatusMessage = $"{all.Count} records   Scope 1: {scope1:F3} t   "
+                          + $"Scope 2: {scope2:F3} t   Total: {scope1 + scope2:F3} t CO2e";
         }
         catch (SQLiteException ex)
         {
@@ -200,6 +208,36 @@ public partial class EmissionsViewModel : ObservableObject
             sb.Append($"\n  and {result.Problems.Count - 6} more");
 
         return sb.ToString();
+    }
+
+    [RelayCommand]
+    private async Task CreateReportAsync()
+    {
+        ErrorMessage = "";
+        ReportPath = "";
+        ReportMessage = "";
+        try
+        {
+            var all = await _repository.GetAllAsync();
+            if (all.Count == 0)
+            {
+                ReportMessage = "There is nothing to report yet. Add a record first.";
+                return;
+            }
+
+            ReportPath = await _reportWriter.SaveAsync(all);
+            ReportMessage = $"Report created with {all.Count} records. The file is here:";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ReportMessage = "Could not write the report. Check the free disk space and try again.";
+            Debug.WriteLine(ex);
+        }
+        catch (SQLiteException ex)
+        {
+            ErrorMessage = "Could not open your records. Press Try again.";
+            Debug.WriteLine(ex);
+        }
     }
 
     // Tapping a row fills the form.
