@@ -2,8 +2,7 @@ using CarbonTracker.Models;
 
 namespace CarbonTracker.Services;
 
-// Temporary storage: everything is lost when the app closes.
-// The app now uses SqliteEmissionRepository; this one stays for comparison.
+
 public class InMemoryEmissionRepository : IEmissionRepository
 {
     private readonly List<EmissionRecord> _records = [];

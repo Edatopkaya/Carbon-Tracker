@@ -7,7 +7,6 @@ using SQLite;
 
 namespace CarbonTracker.ViewModels;
 
-// The Import page: reads an accounting CSV file into the database.
 public partial class ImportViewModel : ObservableObject
 {
     private readonly IEmissionRepository _repository;
@@ -34,7 +33,6 @@ public partial class ImportViewModel : ObservableObject
         ImportReport = "";
         try
         {
-            // Windows "Copy as path" puts quotes around the path.
             string[] lines = await File.ReadAllLinesAsync(CsvPath.Trim().Trim('"'));
 
             var existing = await _repository.GetAllAsync();
@@ -52,7 +50,6 @@ public partial class ImportViewModel : ObservableObject
         }
         catch (SQLiteException ex)
         {
-            // Pressing Import again is safe: saved records are skipped.
             ImportReport = "Could not save every record. Press Import again.";
             Debug.WriteLine(ex);
         }

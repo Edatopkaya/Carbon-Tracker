@@ -9,7 +9,6 @@ using SQLite;
 
 namespace CarbonTracker.ViewModels;
 
-// The Records page: the list and the form.
 public partial class EmissionsViewModel : ObservableObject
 {
     private readonly IEmissionRepository _repository;
@@ -26,7 +25,6 @@ public partial class EmissionsViewModel : ObservableObject
     [ObservableProperty] private string _errorMessage = "";
     [ObservableProperty] private bool _hasError;
 
-    // The form. Entries hold text, so the ViewModel holds text too.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _invoiceNo = "";
@@ -145,7 +143,6 @@ public partial class EmissionsViewModel : ObservableObject
         await LoadAsync();
     }
 
-    // Tapping a row fills the form.
     partial void OnSelectedRecordChanged(EmissionRecord? value)
     {
         if (value is null) return;
@@ -160,7 +157,6 @@ public partial class EmissionsViewModel : ObservableObject
     partial void OnSelectedFactorChanged(EmissionFactor? value) => UpdatePreview();
     partial void OnQuantityTextChanged(string value) => UpdatePreview();
 
-    // Shows the calculation before it is saved.
     private void UpdatePreview()
     {
         if (SelectedFactor is null)
@@ -175,8 +171,7 @@ public partial class EmissionsViewModel : ObservableObject
     private bool TryReadDate(out DateTime date) =>
         DateTime.TryParse(DateText, out date);
 
-    // Only a decimal separator is allowed. Otherwise a Turkish computer
-    // would silently read "12.5" as 125.
+    
     private bool TryReadQuantity(out double quantity) =>
         double.TryParse(QuantityText.Trim(), NumberStyles.AllowDecimalPoint,
             CultureInfo.CurrentCulture, out quantity)

@@ -8,7 +8,6 @@ using SQLite;
 
 namespace CarbonTracker.ViewModels;
 
-// The Report page: totals on the screen, and the report file.
 public partial class ReportViewModel : ObservableObject
 {
     private readonly IEmissionRepository _repository;
@@ -37,7 +36,7 @@ public partial class ReportViewModel : ObservableObject
         if (IsBusy) return;
         IsBusy = true;
         ErrorMessage = "";
-        ReportMessage = "";    // an older report may no longer match the records
+        ReportMessage = "";    
         ReportPath = "";
         try
         {

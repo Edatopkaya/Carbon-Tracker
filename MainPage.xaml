@@ -7,13 +7,11 @@
              x:DataType="vm:EmissionsViewModel"
              Title="Records">
 
-    <!-- Left: the form. Right: the records. -->
     <Grid ColumnDefinitions="*, *" ColumnSpacing="24" Padding="20">
 
         <ScrollView Grid.Column="0">
             <VerticalStackLayout Spacing="20" Padding="0,0,16,0">
 
-                <!-- 1. The form -->
                 <VerticalStackLayout Spacing="10">
                     <Grid ColumnDefinitions="*, *" ColumnSpacing="16">
                         <VerticalStackLayout Grid.Column="0">
@@ -52,7 +50,6 @@
 
         <Grid Grid.Column="1" RowDefinitions="Auto, *" RowSpacing="12">
 
-            <!-- 2. The status line, or what went wrong -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
                 <ActivityIndicator IsRunning="{Binding IsBusy}"
                                    IsVisible="{Binding IsBusy}"
@@ -69,7 +66,6 @@
                         Command="{Binding LoadCommand}" />
             </Grid>
 
-            <!-- 3. The list -->
             <CollectionView Grid.Row="1"
                             ItemsSource="{Binding Records}"
                             SelectedItem="{Binding SelectedRecord}"
@@ -90,7 +86,6 @@
                                        HorizontalOptions="End" />
                                 <Label Text="{Binding Scope}" HorizontalOptions="End" />
                             </VerticalStackLayout>
-                            <!-- The row is a record, but Delete lives on the ViewModel -->
                             <Button Grid.Column="2"
                                     Text="Delete"
                                     VerticalOptions="Center"

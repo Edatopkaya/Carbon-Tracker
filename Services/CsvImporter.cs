@@ -5,9 +5,7 @@ namespace CarbonTracker.Services;
 
 public record ImportResult(List<EmissionRecord> Records, List<string> Problems);
 
-// Turns the lines of an accounting CSV file into emission records.
-// Expected columns: invoice_no,date,activity,quantity
-// A bad line is reported with its number and skipped. It never stops the import.
+
 public class CsvImporter
 {
     private readonly EmissionCalculator _calculator;
@@ -44,7 +42,6 @@ public class CsvImporter
                 continue;
             }
 
-            // One fixed format, so 05.12 can never be read as 12 May.
             if (!DateTime.TryParseExact(f[1].Trim(), "yyyy-MM-dd",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
             {
@@ -60,7 +57,6 @@ public class CsvImporter
                 continue;
             }
 
-            // In the file the decimal separator is always a dot.
             if (!double.TryParse(f[3].Trim(), NumberStyles.AllowDecimalPoint,
                     CultureInfo.InvariantCulture, out double quantity)
                 || quantity <= 0)
@@ -69,7 +65,6 @@ public class CsvImporter
                 continue;
             }
 
-            // Importing the same file twice must not double the emissions.
             bool isDuplicate = existing.Concat(records).Any(r =>
                 r.InvoiceNo == invoiceNo
                 && r.InvoiceDate == date

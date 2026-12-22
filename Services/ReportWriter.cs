@@ -3,7 +3,6 @@ using CarbonTracker.Models;
 
 namespace CarbonTracker.Services;
 
-// Writes a text report that an auditor can check line by line.
 public class ReportWriter
 {
     private readonly string _folder;
@@ -13,7 +12,6 @@ public class ReportWriter
         _folder = folder;
     }
 
-    // Returns the full path of the new file.
     public async Task<string> SaveAsync(IReadOnlyList<EmissionRecord> records)
     {
         string path = Path.Combine(
@@ -60,8 +58,6 @@ public class ReportWriter
                         + $"  from {g.Sum(r => r.Quantity):F2} {g.First().Unit}");
         sb.AppendLine();
 
-        // Read from the records, not from the calculator: these are the
-        // factors that were really used, even if the table changes later.
         sb.AppendLine("4. EMISSION FACTORS USED");
         foreach (var g in records
                      .GroupBy(r => new { r.Activity, r.Unit, r.FactorUsed, r.FactorSource })

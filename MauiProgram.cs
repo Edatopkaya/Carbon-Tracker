@@ -28,7 +28,6 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ReportWriter>(
 			_ => new ReportWriter(FileSystem.AppDataDirectory));
 
-		// one ViewModel and one page for each tab
 		builder.Services.AddSingleton<EmissionsViewModel>();
 		builder.Services.AddSingleton<ImportViewModel>();
 		builder.Services.AddSingleton<ReportViewModel>();

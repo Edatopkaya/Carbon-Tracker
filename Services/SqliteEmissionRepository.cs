@@ -3,8 +3,7 @@ using SQLite;
 
 namespace CarbonTracker.Services;
 
-// Keeps the records in a file. Errors are not caught here:
-// the ViewModel decides what the user sees.
+
 public class SqliteEmissionRepository : IEmissionRepository
 {
     private const SQLiteOpenFlags Flags =
