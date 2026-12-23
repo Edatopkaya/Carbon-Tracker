@@ -1,7 +1,6 @@
 namespace CarbonTracker.Models;
 
 // emission = quantity x emission factor
-// There is no "using Microsoft.Maui" here: this class knows nothing about screens.
 public class EmissionCalculator
 {
     private readonly List<EmissionFactor> _factors =
