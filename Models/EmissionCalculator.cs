@@ -1,6 +1,5 @@
 namespace CarbonTracker.Models;
 
-// emission = quantity x emission factor
 public class EmissionCalculator
 {
     private readonly List<EmissionFactor> _factors =

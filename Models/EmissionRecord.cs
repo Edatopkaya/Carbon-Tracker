@@ -2,12 +2,11 @@ using SQLite;
 
 namespace CarbonTracker.Models;
 
-// One invoice line from the accounting system, with its calculated emission.
 [Table("emissions")]
 public class EmissionRecord
 {
     [PrimaryKey, AutoIncrement]
-    public int Id { get; set; }                        // 0 means "never saved"
+    public int Id { get; set; }                        
     public DateTime InvoiceDate { get; set; }
 
     [NotNull, MaxLength(30)]
@@ -16,8 +15,7 @@ public class EmissionRecord
     public ActivityType Activity { get; set; }
     public double Quantity { get; set; }
 
-    // Filled in by EmissionCalculator and kept with the record, so an auditor
-    // can repeat the calculation even if the factors change later.
+   
     public EmissionScope Scope { get; set; }
     public string Unit { get; set; } = "";
     public double FactorUsed { get; set; }
